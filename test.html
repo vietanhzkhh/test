@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Giám sát Tab</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background-color: #f0f2f5; }
+        #log { width: 80%; height: 200px; background: white; border: 1px solid #ccc; overflow-y: scroll; padding: 10px; margin-top: 20px; border-radius: 8px; }
+        .warning { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>Hệ thống giám sát hành động</h1>
+    <p>Hãy thử chuyển tab, thu nhỏ trình duyệt hoặc di chuột ra khỏi vùng hiển thị.</p>
+    
+    <div id="log"></div>
+
+    <script>
+        const logDiv = document.getElementById('log');
+
+        function addLog(message, isWarning = false) {
+            const p = document.createElement('p');
+            const now = new Date().toLocaleTimeString();
+            p.innerHTML = `[${now}] ${isWarning ? '<span class="warning">' + message + '</span>' : message}`;
+            logDiv.prepend(p);
+        }
+
+        // 1. Phát hiện chuyển Tab (Visibility API)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                addLog("CẢNH BÁO: Bạn đã chuyển sang tab khác hoặc thu nhỏ trình duyệt!", true);
+            } else {
+                addLog("Chào mừng bạn quay trở lại.");
+            }
+        });
+
+        // 2. Phát hiện mất Focus (khi bấm sang ứng dụng khác như Zalo, Discord...)
+        window.addEventListener('blur', () => {
+            addLog("HÀNH ĐỘNG: Cửa sổ trình duyệt đã bị mất tiêu điểm (mất focus).", true);
+        });
+
+        window.addEventListener('focus', () => {
+            addLog("Cửa sổ đã được chọn lại.");
+        });
+
+        // 3. Phát hiện chuột rời khỏi vùng trang web
+        document.addEventListener('mouseleave', () => {
+            addLog("LƯU Ý: Con trỏ chuột đã rời khỏi vùng trang web.", true);
+        });
+
+        // 4. Kiểm tra chế độ Toàn màn hình (Fullscreen)
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                addLog("CẢNH BÁO: Đã thoát chế độ toàn màn hình!", true);
+            }
+        });
+    </script>
+</body>
+</html>
